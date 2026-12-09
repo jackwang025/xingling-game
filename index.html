@@ -136,13 +136,52 @@
       line-height: 1;
     }
 
-    .music-placeholder {
+    /* 音乐开关按钮 */
+    .music-toggle {
       background: #e9e1d3;
-      padding: 2px 14px;
+      padding: 4px 16px;
       border-radius: 30px;
       border: 1px dashed #b9aa92;
       font-size: 12px;
-      color: #8e7d64;
+      color: #6f5f48;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      letter-spacing: 0.5px;
+      line-height: 1.4;
+    }
+
+    .music-toggle:hover {
+      background: #e0d6c4;
+    }
+
+    .music-toggle.playing {
+      background: #dfe8d0;
+      border-color: #9bb87a;
+      border-style: solid;
+      color: #4d6034;
+    }
+
+    .music-toggle:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    /* 播放时音符跳动 */
+    .music-toggle .note {
+      display: inline-block;
+    }
+
+    .music-toggle.playing .note {
+      animation: noteBeat 0.9s ease-in-out infinite;
+    }
+
+    @keyframes noteBeat {
+      0%, 100% { transform: translateY(0); }
+      50%      { transform: translateY(-3px); }
     }
 
     /* 进度显示 */
@@ -459,14 +498,15 @@
       <div class="scene-label" id="sceneLabel">杏岭寻踪</div>
     </div>
 
-    <!-- 背景音乐预留条 -->
+    <!-- 背景音乐控制条 -->
     <div class="music-bar">
       <div class="music-icon">
         <span>🎵</span> 背景音乐
       </div>
-      <div class="music-placeholder" id="musicPlaceholder">
-        预留音乐控件
-      </div>
+      <button class="music-toggle" id="musicToggle" type="button" aria-label="切换背景音乐">
+        <span class="note" id="musicNote">♪</span>
+        <span id="musicLabel">播放</span>
+      </button>
     </div>
 
     <!-- 开场界面（初始显示） -->
@@ -703,6 +743,91 @@
       const restartBtn = document.getElementById('restartBtn');
       const certText = document.getElementById('certText');
 
+      // ---------- 背景音乐 ----------
+      const MUSIC_SRC = 'bgm.mp3';   // 音频文件名：放在与 index.html 同一目录
+      const MUSIC_VOLUME = 0.35;     // 目标音量 0~1，背景音乐不宜太响
+
+      let bgm = null;
+      let musicWanted = true;        // 用户是否希望音乐在响
+      let pausedByHide = false;      // 是否因切到后台而暂停
+
+      const musicToggle = document.getElementById('musicToggle');
+      const musicLabel = document.getElementById('musicLabel');
+
+      function initMusic() {
+        bgm = new Audio(MUSIC_SRC);
+        bgm.loop = true;
+        bgm.preload = 'auto';
+        bgm.volume = 0;              // 从静音淡入，避免突然出声
+
+        // 找不到音频文件时，把控件置灰，页面其它功能不受影响
+        bgm.addEventListener('error', function () {
+          musicToggle.disabled = true;
+          musicToggle.classList.remove('playing');
+          musicLabel.textContent = '无音频';
+          bgm = null;
+        });
+
+        bgm.addEventListener('playing', function () {
+          musicToggle.classList.add('playing');
+          musicLabel.textContent = '暂停';
+        });
+
+        bgm.addEventListener('pause', function () {
+          musicToggle.classList.remove('playing');
+          musicLabel.textContent = '播放';
+        });
+
+        musicToggle.addEventListener('click', function () {
+          if (!bgm) return;
+          if (bgm.paused) {
+            musicWanted = true;
+            playMusic();
+          } else {
+            musicWanted = false;
+            bgm.pause();
+          }
+        });
+
+        // 切到后台自动暂停，回到页面再恢复
+        document.addEventListener('visibilitychange', function () {
+          if (!bgm) return;
+          if (document.hidden) {
+            if (!bgm.paused) {
+              bgm.pause();
+              pausedByHide = true;
+            }
+          } else if (pausedByHide) {
+            pausedByHide = false;
+            if (musicWanted) playMusic();
+          }
+        });
+      }
+
+      function playMusic() {
+        if (!bgm) return;
+        var p = bgm.play();
+        // 浏览器可能仍拦截自动播放，静默失败即可，用户可手动点开关
+        if (p && typeof p.catch === 'function') {
+          p.catch(function () {});
+        }
+        fadeVolumeTo(MUSIC_VOLUME, 1200);
+      }
+
+      function fadeVolumeTo(target, duration) {
+        if (!bgm) return;
+        var from = bgm.volume;
+        var startTime = null;
+        function step(now) {
+          if (!bgm) return;
+          if (startTime === null) startTime = now;
+          var k = Math.min((now - startTime) / duration, 1);
+          bgm.volume = from + (target - from) * k;
+          if (k < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      }
+
       // ---------- 辅助函数 ----------
       function updateHeader() {
         const level = levels[currentLevel];
@@ -844,12 +969,16 @@
         mainContent.classList.add('hidden');
         endingContainer.style.display = 'none';
 
+        initMusic();
+
         startBtn.addEventListener('click', () => {
           introContainer.classList.add('hidden');
           mainContent.classList.remove('hidden');
           currentLevel = 0;
           currentQIndex = 0;
           renderQuestion();
+          // 借这次点击作为用户交互，浏览器才允许播放声音
+          if (musicWanted) playMusic();
         });
 
         restartBtn.addEventListener('click', () => {
