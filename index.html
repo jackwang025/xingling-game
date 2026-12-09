@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>杏岭寻踪 · 江师校史闯关记</title>
+  <style>
+    /* 全局复古国风基调 */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: '楷体', 'KaiTi', '华文楷体', 'STKaiti', 'DFKai-SB', 'TW-Kai', 'Noto Serif SC', serif;
+    }
+
+    body {
+      /* 引入同目录下的 a.png 作为背景 */
+      background-color: #f7f3e9; /* 备用底色 */
+      background-image: url('a.png'); 
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed; /* 固定背景 */
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      color: #4e3b2b;
+    }
+
+    /* 手机卡片容器 */
+    .app-container {
+      max-width: 450px;
+      width: 100%;
+      /* 使用半透明白色，配合毛玻璃效果透出背景图 */
+      background: rgba(254, 252, 247, 0.92);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px); /* 兼容 Safari */
+      border-radius: 32px 32px 24px 24px;
+      box-shadow: 0 12px 28px rgba(100, 70, 40, 0.2), 0 4px 12px rgba(80, 60, 30, 0.15);
+      border: 1px solid rgba(217, 207, 188, 0.6);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* 顶部装饰条 — 复古窗棂意象 */
+    .top-ornament {
+      height: 10px;
+      background: repeating-linear-gradient(90deg, #b8aa94, #b8aa94 8px, #d6cbb8 8px, #d6cbb8 16px);
+      opacity: 0.7;
+    }
+
+    /* 校徽区域 — 已替换为真实校徽 */
+    .logo-area {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 18px 0 6px;
+      background: transparent;
+      position: relative;
+    }
+
+    .logo-placeholder {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: #e9e1d3;
+      border: 2px dashed #b3a58b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden; /* 确保图片裁剪为圆形 */
+      box-shadow: inset 0 0 0 4px #f3ede1, 0 4px 8px rgba(0,0,0,0.05);
+    }
+
+    /* 校徽图片适配 */
+    .logo-placeholder img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover; /* 填充圆形 */
+      display: block;
+    }
+
+    /* 场景图预留区域 — 四关各一幅 */
+    .scene-area {
+      margin: 8px 18px 6px;
+      border-radius: 20px;
+      background: #e3d9c9;
+      border: 1px solid #cfc2ac;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 90px;
+      position: relative;
+      overflow: hidden;
+      background-image: radial-gradient(circle at 20% 30%, #d6cab6 1px, transparent 1px),
+                        radial-gradient(circle at 80% 70%, #d6cab6 1px, transparent 1px);
+      background-size: 30px 30px;
+      color: #8f7f68;
+      font-size: 14px;
+      letter-spacing: 2px;
+    }
+
+    .scene-label {
+      background: rgba(250, 245, 235, 0.85);
+      padding: 6px 20px;
+      border-radius: 40px;
+      border: 1px solid #cbbda7;
+      backdrop-filter: blur(1px);
+      font-weight: 500;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    }
+
+    /* 音乐预留条 */
+    .music-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 18px;
+      font-size: 13px;
+      color: #897b64;
+      border-bottom: 1px solid #e2d7c6;
+      background: rgba(247, 241, 231, 0.6);
+    }
+
+    .music-icon {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .music-icon span {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .music-placeholder {
+      background: #e9e1d3;
+      padding: 2px 14px;
+      border-radius: 30px;
+      border: 1px dashed #b9aa92;
+      font-size: 12px;
+      color: #8e7d64;
+    }
+
+    /* 进度显示 */
+    .progress-area {
+      padding: 10px 20px 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15px;
+      font-weight: 500;
+      color: #6e5d48;
+    }
+
+    .level-tag {
+      background: #d9cfbc;
+      padding: 4px 14px;
+      border-radius: 30px;
+      font-size: 13px;
+      color: #3f3222;
+      box-shadow: inset 0 -1px 0 #b8a78e;
+      border: 1px solid #cbb99e;
+    }
+
+    .question-counter {
+      font-size: 14px;
+      color: #7e6e58;
+    }
+
+    /* 题目卡片 */
+    .quiz-card {
+      background: #fffcf5;
+      margin: 6px 16px 12px;
+      padding: 20px 18px;
+      border-radius: 28px;
+      border: 1px solid #dccfbc;
+      box-shadow: 0 6px 12px rgba(120, 95, 65, 0.05), inset 0 0 0 2px #fcf8f0;
+      min-height: 210px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .question-text {
+      font-size: 18px;
+      line-height: 1.5;
+      margin-bottom: 22px;
+      color: #3b2e1e;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      border-left: 5px solid #b8a78e;
+      padding-left: 12px;
+    }
+
+    .options-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .option-btn {
+      background: #f7f1e7;
+      border: 1.5px solid #d6c8b6;
+      border-radius: 60px;
+      padding: 14px 18px;
+      text-align: left;
+      font-size: 16px;
+      color: #3e3222;
+      font-family: inherit;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      box-shadow: 0 2px 0 #d0c0aa;
+      letter-spacing: 0.2px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .option-btn:active {
+      transform: translateY(2px);
+      box-shadow: none;
+      background: #ede5d8;
+    }
+
+    .option-btn.disabled {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    .option-btn.correct-glow {
+      background: #dfe8d0;
+      border-color: #9bb87a;
+      box-shadow: 0 2px 0 #b1c99b;
+    }
+
+    .option-btn.wrong-glow {
+      background: #f5ddd9;
+      border-color: #cc9c94;
+      box-shadow: 0 2px 0 #dbb7af;
+    }
+
+    /* 科普反馈区域 */
+    .feedback-area {
+      margin-top: 14px;
+      background: #f1eadf;
+      border-radius: 16px;
+      padding: 14px 16px;
+      border-left: 6px solid #b09b80;
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: #3f3527;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .feedback-area.show {
+      display: flex;
+    }
+
+    .feedback-title {
+      font-weight: 700;
+      color: #6b5a43;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .next-btn {
+      align-self: flex-end;
+      background: #b8a78e;
+      border: none;
+      border-radius: 40px;
+      padding: 10px 24px;
+      color: #fff9f0;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: inherit;
+      letter-spacing: 1px;
+      margin-top: 6px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #8f7d64;
+      transition: all 0.1s;
+      border: 1px solid #a18e74;
+    }
+
+    .next-btn:active {
+      transform: translateY(4px);
+      box-shadow: none;
+    }
+
+    /* 结局 & 证书 */
+    .ending-container {
+      margin: 16px;
+      padding: 24px 16px;
+      background: #fcf6eb;
+      border-radius: 28px;
+      border: 2px solid #dacbb6;
+      box-shadow: inset 0 0 0 3px #efe6d8;
+      text-align: center;
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .ending-title {
+      font-size: 26px;
+      font-weight: 700;
+      color: #6e4f2e;
+      letter-spacing: 4px;
+      text-shadow: 1px 1px 0 #e3d5c0;
+    }
+
+    .certificate {
+      background: #faf3e7;
+      border-radius: 20px;
+      padding: 18px 12px;
+      border: 2px solid #cbb99e;
+      background-image: repeating-linear-gradient(45deg, rgba(200, 180, 150, 0.1) 0px, rgba(200, 180, 150, 0.1) 8px, transparent 8px, transparent 16px);
+      box-shadow: 0 2px 8px rgba(140, 110, 70, 0.1);
+    }
+
+    .cert-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #5d432b;
+      margin-bottom: 8px;
+      letter-spacing: 6px;
+    }
+
+    .cert-text {
+      font-size: 15px;
+      line-height: 1.8;
+      color: #4e3f2d;
+    }
+
+    .cert-seal {
+      margin-top: 12px;
+      font-size: 13px;
+      color: #ac9b83;
+      border-top: 1px dashed #cdbfa9;
+      padding-top: 8px;
+      font-style: italic;
+    }
+
+    .restart-btn {
+      background: #d6c8b6;
+      border: 1px solid #b8a78e;
+      border-radius: 40px;
+      padding: 12px 28px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #3d2f1d;
+      font-family: inherit;
+      letter-spacing: 2px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #b09b80;
+      transition: all 0.1s;
+      margin-top: 6px;
+    }
+
+    .restart-btn:active {
+      transform: translateY(4px);
+      box-shadow: none;
+    }
+
+    /* 开场 / 引言区域 */
+    .intro-container {
+      margin: 16px;
+      padding: 24px 20px;
+      background: #fcf6eb;
+      border-radius: 28px;
+      border: 2px solid #dacbb6;
+      box-shadow: inset 0 0 0 3px #efe6d8;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .intro-title {
+      font-size: 26px;
+      font-weight: 700;
+      color: #6e4f2e;
+      letter-spacing: 6px;
+      text-shadow: 1px 1px 0 #e3d5c0;
+    }
+
+    .intro-text {
+      font-size: 16px;
+      line-height: 1.9;
+      color: #4e3f2d;
+      text-align: left;
+    }
+
+    .start-btn {
+      background: #b8a78e;
+      border: none;
+      border-radius: 40px;
+      padding: 14px 28px;
+      color: #fff9f0;
+      font-size: 18px;
+      font-weight: 600;
+      font-family: inherit;
+      letter-spacing: 4px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #8f7d64;
+      transition: all 0.1s;
+      border: 1px solid #a18e74;
+      align-self: center;
+    }
+
+    .start-btn:active {
+      transform: translateY(5px);
+      box-shadow: none;
+    }
+
+    /* 底边装饰 */
+    .bottom-ornament {
+      height: 8px;
+      background: repeating-linear-gradient(90deg, #cbbda7, #cbbda7 6px, #e2d7c6 6px, #e2d7c6 12px);
+      opacity: 0.6;
+    }
+
+    .hint-note {
+      font-size: 11px;
+      color: #b3a186;
+      text-align: center;
+      padding: 6px 0 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container" id="app">
+    <!-- 顶部装饰 -->
+    <div class="top-ornament"></div>
+
+    <!-- 校徽预留位置（已填入真实图片） -->
+    <div class="logo-area">
+      <div class="logo-placeholder" id="logoPlaceholder">
+        <!-- 使用您提供的校徽Base64数据 -->
+        <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=" alt="江西师范大学校徽" />
+      </div>
+    </div>
+
+    <!-- 场景图预留区域 -->
+    <div class="scene-area" id="sceneArea">
+      <div class="scene-label" id="sceneLabel">杏岭寻踪</div>
+    </div>
+
+    <!-- 背景音乐预留条 -->
+    <div class="music-bar">
+      <div class="music-icon">
+        <span>🎵</span> 背景音乐
+      </div>
+      <div class="music-placeholder" id="musicPlaceholder">
+        预留音乐控件
+      </div>
+    </div>
+
+    <!-- 开场界面（初始显示） -->
+    <div class="intro-container" id="introContainer">
+      <div class="intro-title">杏岭寻踪</div>
+      <div class="intro-text">
+        你是一名江西师大新生，在整理校史资料时发现了一枚旧徽章。<br>
+        徽章微微发亮，带你踏上寻访学校历史的旅程。
+      </div>
+      <button class="start-btn" id="startBtn">启程</button>
+    </div>
+
+    <!-- 主答题区域（初始隐藏） -->
+    <div id="mainContent" class="hidden">
+      <div class="progress-area">
+        <span class="level-tag" id="levelTag">第一关 · 杏岭烽火</span>
+        <span class="question-counter" id="questionCounter">第 1 / 5 题</span>
+      </div>
+
+      <div class="quiz-card" id="quizCard">
+        <div class="question-text" id="questionText">加载题目中…</div>
+        <div class="options-container" id="optionsContainer"></div>
+        <div class="feedback-area" id="feedbackArea"></div>
+      </div>
+    </div>
+
+    <!-- 结局证书区（默认隐藏） -->
+    <div class="ending-container" id="endingContainer">
+      <div class="ending-title">杏岭寻踪 · 礼成</div>
+      <div class="certificate" id="certificate">
+        <div class="cert-title">纪念证书</div>
+        <div class="cert-text" id="certText">
+          从泰和杏岭到青山湖畔，再到瑶湖之滨，<br>
+          学校经历了多次调整与发展。<br>
+          恭喜你完成校史寻访，<br>
+          获得“江师校史寻访者”称号。
+        </div>
+        <div class="cert-seal">杏岭寻踪 · 江师校史闯关记</div>
+      </div>
+      <button class="restart-btn" id="restartBtn">再访杏岭</button>
+    </div>
+
+    <!-- 底部装饰 -->
+    <div class="bottom-ornament"></div>
+    <div class="hint-note">校史内容依据现有资料整理 · 部分细节待考</div>
+  </div>
+
+  <script>
+    (function() {
+      // ---------- 关卡与题目数据（完全依据用户提供的资料）----------
+      const levels = [
+        {
+          levelName: '第一关 · 杏岭烽火',
+          sceneLabel: '第一关 · 杏岭烽火',
+          questions: [
+            {
+              type: 'single',
+              question: '江西师范大学肇基于哪一年创建的国立中正大学？',
+              options: ['1940', '1945', '1949'],
+              correct: 0,
+              explanation: '江西师范大学肇基于1940年创建的国立中正大学。'
+            },
+            {
+              type: 'single',
+              question: '国立中正大学的首任校长是谁？',
+              options: ['胡先骕', '姚名达', '谷霁光'],
+              correct: 0,
+              explanation: '国立中正大学首任校长为胡先骕先生。'
+            },
+            {
+              type: 'single',
+              question: '学校最早办学地点之一是哪里？',
+              options: ['泰和杏岭', '青山湖', '瑶湖'],
+              correct: 0,
+              explanation: '学校最早办学地点之一是泰和杏岭。'
+            },
+            {
+              type: 'single',
+              question: '在抗战中壮烈牺牲的国立中正大学教授是谁？',
+              options: ['姚名达', '胡先骕', '陈寅恪'],
+              correct: 0,
+              explanation: '在抗战中壮烈牺牲的国立中正大学教授是姚名达。'
+            },
+            {
+              type: 'boolean',
+              question: '国立中正大学创办于抗日战争时期。',
+              options: ['正确', '错误'],
+              correct: 0,
+              explanation: '国立中正大学创办于抗日战争时期（1940年）。'
+            }
+          ]
+        },
+        {
+          levelName: '第二关 · 薪火赓续',
+          sceneLabel: '第二关 · 薪火赓续',
+          questions: [
+            {
+              type: 'single',
+              question: '国立中正大学在1949年更名为什么？',
+              options: ['南昌大学', '江西师范学院', '江西师范大学'],
+              correct: 0,
+              explanation: '国立中正大学在1949年更名为南昌大学。'
+            },
+            {
+              type: 'single',
+              question: '1953年以南昌大学师范部为基础成立了什么？',
+              options: ['江西师范学院', '江西大学', '江西教育学院'],
+              correct: 0,
+              explanation: '1953年以南昌大学师范部为基础成立了江西师范学院。'
+            },
+            {
+              type: 'single',
+              question: '1969年成立的井冈山大学，是以哪所学校为主体？',
+              options: ['江西师范学院', '南昌大学', '江西金融职工大学'],
+              correct: 0,
+              explanation: '1969年成立的井冈山大学以江西师范学院为主体。'
+            },
+            {
+              type: 'single',
+              question: '井冈山大学于哪一年迁回南昌并恢复江西师范学院校名？',
+              options: ['1972', '1953', '2003'],
+              correct: 0,
+              explanation: '井冈山大学于1972年迁回南昌并恢复江西师范学院校名。'
+            },
+            {
+              type: 'boolean',
+              question: '学校曾先后使用“南昌大学”“江西师范学院”“江西师范大学”等名称。',
+              options: ['正确', '错误'],
+              correct: 0,
+              explanation: '学校曾先后使用“南昌大学”“江西师范学院”“江西师范大学”等名称。'
+            }
+          ]
+        },
+        {
+          levelName: '第三关 · 湖畔深耕',
+          sceneLabel: '第三关 · 湖畔深耕',
+          questions: [
+            {
+              type: 'single',
+              question: '江西师范学院于哪一年更名为江西师范大学？',
+              options: ['1983', '1972', '2003'],
+              correct: 0,
+              explanation: '江西师范学院于1983年更名为江西师范大学。'
+            },
+            {
+              type: 'single',
+              question: '学校校训是什么？',
+              options: ['静思笃行、持中秉正', '团结、勤奋、求实、创新', '爱国荣校、民主和谐'],
+              correct: 0,
+              explanation: '学校校训是“静思笃行、持中秉正”。'
+            },
+            {
+              type: 'single',
+              question: '“团结、勤奋、求实、创新”属于什么？',
+              options: ['优良校风', '校训', '校歌'],
+              correct: 0,
+              explanation: '“团结、勤奋、求实、创新”属于优良校风。'
+            },
+            {
+              type: 'single',
+              question: '青山湖校区的指挥塔楼后来也被称为哪座建筑？',
+              options: ['红楼', '正大坊', '名达楼'],
+              correct: 0,
+              explanation: '青山湖校区的指挥塔楼后来也被称为红楼。'
+            },
+            {
+              type: 'boolean',
+              question: '青山湖校区是学校历史上的重要办学校区。',
+              options: ['正确', '错误'],
+              correct: 0,
+              explanation: '青山湖校区是学校历史上的重要办学校区。'
+            }
+          ]
+        },
+        {
+          levelName: '第四关 · 瑶湖扬帆',
+          sceneLabel: '第四关 · 瑶湖扬帆',
+          questions: [
+            {
+              type: 'single',
+              question: '瑶湖校区第一届新生于什么时候入学？',
+              options: ['2003年10月', '2000年', '2010年'],
+              correct: 0,
+              explanation: '瑶湖校区第一届新生于2003年10月入学。'
+            },
+            {
+              type: 'single',
+              question: '2003年整建制并入江西师大的是哪所学校？',
+              options: ['江西金融职工大学（江西银行学校）', '江西教育学院', '江西大学'],
+              correct: 0,
+              explanation: '2003年江西金融职工大学（江西银行学校）整建制并入江西师大。'
+            },
+            {
+              type: 'single',
+              question: '学校现有哪两个主要校区？',
+              options: ['瑶湖、青山湖', '杏岭、望城岗', '井冈山、拿山'],
+              correct: 0,
+              explanation: '学校现有瑶湖、青山湖两个主要校区。'
+            },
+            {
+              type: 'single',
+              question: '瑶湖校区最大的人工湖叫什么？',
+              options: ['静湖', '显微湖', '青蓝湖'],
+              correct: 0,
+              explanation: '瑶湖校区最大的人工湖叫静湖。'
+            },
+            {
+              type: 'boolean',
+              question: '学校名称是“江西师范大学”，英文缩写为JXNU。',
+              options: ['正确', '错误'],
+              correct: 0,
+              explanation: '学校名称是“江西师范大学”，英文缩写为JXNU。'
+            }
+          ]
+        }
+      ];
+
+      // ---------- 状态 ----------
+      let currentLevel = 0;
+      let currentQIndex = 0;
+      let answered = false;
+
+      // DOM 元素
+      const introContainer = document.getElementById('introContainer');
+      const mainContent = document.getElementById('mainContent');
+      const endingContainer = document.getElementById('endingContainer');
+      const levelTag = document.getElementById('levelTag');
+      const questionCounter = document.getElementById('questionCounter');
+      const questionText = document.getElementById('questionText');
+      const optionsContainer = document.getElementById('optionsContainer');
+      const feedbackArea = document.getElementById('feedbackArea');
+      const sceneLabel = document.getElementById('sceneLabel');
+      const startBtn = document.getElementById('startBtn');
+      const restartBtn = document.getElementById('restartBtn');
+      const certText = document.getElementById('certText');
+
+      // ---------- 辅助函数 ----------
+      function updateHeader() {
+        const level = levels[currentLevel];
+        levelTag.textContent = `${level.levelName}`;
+        questionCounter.textContent = `第 ${currentQIndex + 1} / 5 题`;
+        sceneLabel.textContent = level.sceneLabel;
+      }
+
+      // 渲染当前题目
+      function renderQuestion() {
+        const level = levels[currentLevel];
+        const q = level.questions[currentQIndex];
+        answered = false;
+        feedbackArea.classList.remove('show');
+        feedbackArea.innerHTML = '';
+
+        updateHeader();
+        questionText.textContent = q.question;
+
+        optionsContainer.innerHTML = '';
+        const options = q.options;
+        options.forEach((opt, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'option-btn';
+          btn.textContent = opt;
+          btn.dataset.optionIndex = idx;
+          btn.addEventListener('click', () => handleOptionClick(idx));
+          optionsContainer.appendChild(btn);
+        });
+
+        enableOptions(true);
+      }
+
+      function enableOptions(enable) {
+        const btns = document.querySelectorAll('.option-btn');
+        btns.forEach(btn => {
+          if (enable) {
+            btn.classList.remove('disabled');
+            btn.disabled = false;
+          } else {
+            btn.classList.add('disabled');
+            btn.disabled = true;
+          }
+        });
+      }
+
+      // 处理选项点击
+      function handleOptionClick(selectedIdx) {
+        if (answered) return;
+
+        const level = levels[currentLevel];
+        const q = level.questions[currentQIndex];
+        const isCorrect = (selectedIdx === q.correct);
+        const btns = document.querySelectorAll('.option-btn');
+
+        btns.forEach((btn, idx) => {
+          btn.classList.add('disabled');
+          if (idx === q.correct) {
+            btn.classList.add('correct-glow');
+          } else if (idx === selectedIdx && !isCorrect) {
+            btn.classList.add('wrong-glow');
+          }
+        });
+
+        answered = true;
+
+        feedbackArea.classList.add('show');
+        if (isCorrect) {
+          feedbackArea.innerHTML = `
+            <div class="feedback-title">✓ 答对了</div>
+            <div>${q.explanation}</div>
+            <button class="next-btn" id="nextQuestionBtn">下一题</button>
+          `;
+        } else {
+          feedbackArea.innerHTML = `
+            <div class="feedback-title">📖 校史科普</div>
+            <div>${q.explanation}</div>
+            <div style="font-size:13px; color:#8b7a62; margin-top:4px;">看完后点击下方按钮重新作答本题</div>
+            <button class="next-btn" id="retryBtn">重新作答</button>
+          `;
+        }
+
+        const nextBtn = document.getElementById('nextQuestionBtn');
+        if (nextBtn) {
+          nextBtn.addEventListener('click', goToNextQuestion);
+        }
+        const retryBtn = document.getElementById('retryBtn');
+        if (retryBtn) {
+          retryBtn.addEventListener('click', () => {
+            renderQuestion();
+          });
+        }
+      }
+
+      // 进入下一题或下一关 / 结局
+      function goToNextQuestion() {
+        if (currentQIndex < 4) {
+          currentQIndex++;
+          renderQuestion();
+        } else {
+          if (currentLevel < 3) {
+            currentLevel++;
+            currentQIndex = 0;
+            renderQuestion();
+          } else {
+            showEnding();
+          }
+        }
+      }
+
+      // 显示结局与证书
+      function showEnding() {
+        mainContent.classList.add('hidden');
+        introContainer.classList.add('hidden');
+        endingContainer.style.display = 'flex';
+        certText.innerHTML = `
+          从泰和杏岭到青山湖畔，再到瑶湖之滨，<br>
+          学校经历了多次调整与发展。<br>
+          恭喜你完成校史寻访，<br>
+          获得“江师校史寻访者”称号。
+        `;
+      }
+
+      // 重新开始
+      function restartGame() {
+        currentLevel = 0;
+        currentQIndex = 0;
+        answered = false;
+
+        introContainer.classList.add('hidden');
+        endingContainer.style.display = 'none';
+        mainContent.classList.remove('hidden');
+        renderQuestion();
+      }
+
+      // 启动：显示开场
+      function init() {
+        introContainer.classList.remove('hidden');
+        mainContent.classList.add('hidden');
+        endingContainer.style.display = 'none';
+
+        startBtn.addEventListener('click', () => {
+          introContainer.classList.add('hidden');
+          mainContent.classList.remove('hidden');
+          currentLevel = 0;
+          currentQIndex = 0;
+          renderQuestion();
+        });
+
+        restartBtn.addEventListener('click', () => {
+          introContainer.classList.add('hidden');
+          endingContainer.style.display = 'none';
+          mainContent.classList.remove('hidden');
+          restartGame();
+        });
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
